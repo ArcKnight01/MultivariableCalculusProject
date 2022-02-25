@@ -1,13 +1,20 @@
-
+###created by Aidan Carrier '22 Bedford High School as a Multivariable Calculus Final Project###
 import math
 import sys
 
 import numpy as np
+import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
-
+from matplotlib import cbook
+from matplotlib import cm
+from matplotlib.colors import LightSource
 from matplotlib import cm
 from matplotlib.ticker import LinearLocator
+import mygrad as mg
+
+import PySimpleGUI as sg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 def add_terms(terms_list:list):
     sum = 0
@@ -670,11 +677,44 @@ def function(x,y, user_input):
     # print(term_data)
     term_outputs = []
     for data in term_data:
-        term_output = data[0]*(x**data[5])*(y**data[6])
+        k = data[0]
+        x_exponent = data[5]
+        y_exponent = data[6]
+        term_output = k*(x**x_exponent)*(y**y_exponent)
         term_outputs.append(term_output)
     output = add_terms(term_outputs)
     return(output)
 
+def calculate_partial_deriv_x(x, y, user_input):
+    # x = mg.tensor(x)
+    term_outputs = []
+    for data in construct_function(0, 0, user_input):
+        k = data[0]
+        x_exponent = data[5]
+        y_exponent = data[6]
+        term_output = k*(y**y_exponent)*(x**x_exponent)
+        partial_deriv_term_output = k*y**y_exponent*x_exponent*x*(x_exponent-1)
+        term_outputs.append(partial_deriv_term_output)
+    output = add_terms(term_outputs)
+    return(output)
+
+def calculate_partial_deriv_y(x, y, user_input):
+    # x = mg.tensor(x)
+    term_outputs = []
+    for data in construct_function(0, 0, user_input):
+        k = data[0]
+        x_exponent = data[5]
+        y_exponent = data[6]
+        term_output = k*(y**y_exponent)*(x**x_exponent)
+        partial_deriv_term_output = k*x**x_exponent*y_exponent*y*(y_exponent-1)
+        term_outputs.append(partial_deriv_term_output)
+    output = add_terms(term_outputs)
+    return(output)
+print(calculate_partial_deriv_x(1, 1, "z=x**2y**2"), calculate_partial_deriv_y(1,1,"z=x**2y**2"))
+
+def calculate_double_integral(x,y, user_input):
+        
+    return volume
 def get_input():
     print("enter a function in the form 'z=k1x**q1y**q2+k2x**q1y**q2+...' or 'f(x,y)=k1x**q1y**q2+k2x**q1y**q2+...'; \nFor the purposes of this application, sin(x), cos(x), tan(x), e, and ln(x) do not work.")
     string_input = str(input())
@@ -682,6 +722,13 @@ def get_input():
     print("entered equation: ", string_input) 
     return(string_input)
 
+matplotlib.use("TkAgg")
+
+def draw_figure(canvas, figure):
+    figure_canvas_agg = FigureCanvasTkAgg(figure, canvas)
+    figure_canvas_agg.draw()
+    figure_canvas_agg.get_tk_widget().pack(side="top", fill="both", expand=1)
+    return figure_canvas_agg
 
 def plotFunction(domainX:tuple, domainY:tuple, tickLength):
     
@@ -692,23 +739,104 @@ def plotFunction(domainX:tuple, domainY:tuple, tickLength):
     x_coords, y_coords = np.meshgrid(x_coords, y_coords)
     # R = np.sqrt(X**2 + Y**2)
     # Z = np.sin(R)
-    user_equation = get_input()
+    # user_equation = get_input()
+    layout = [
+        [sg.Text("Multivariable Calculus Project: Graphing")],
+        [sg.Text("Insert Formula (z=kx**ay**b")],
+        [sg.Text('>', size =(15, 1)), sg.InputText()],
+        [sg.Submit(), sg.Cancel()]
+    ]
+    sg.theme("Black")
+    window = sg.Window(
+        "Multivariable Calculus Project",
+        layout,
+        location=(0, 0),
+        finalize=True,
+        element_justification="center",
+        font="Helvetica 18",
+    )
+    # window.maximize()
+    event, values = window.read()
+    user_equation = str(values[0]).lower().replace(" ", "")
+    window.close()
 
     vfunc = np.vectorize(function)
-    Z = vfunc(x_coords, y_coords, user_equation)
-    
-    fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
+    vpartialderivxfunc = np.vectorize(calculate_partial_deriv_x)
+    vpartialderivyfunc = np.vectorize(calculate_partial_deriv_y)
 
+    z_coords = vfunc(x_coords, y_coords, user_equation)
+    dz_dx_coords = vpartialderivxfunc(x_coords, y_coords, user_equation)
+    dz_dy_coords = vpartialderivyfunc(x_coords, y_coords, user_equation)
+
+    dVolume = z_coords*tickLength**2
+    Volume = np.sum(dVolume)
+    print(f"double integral is {Volume} cubic units.")
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, subplot_kw={"projection": "3d"})
+    fig.tight_layout(pad=5.0)
+    # Create the form and show it without the plot
+    # Define the window layout
+    
+    layout = [
+        [sg.Text("Multivariable Calculus Project: Graphing")],
+        [sg.Canvas(key="-CANVAS-")],
+        [sg.Text(f"double integral is {Volume} cubic units.")],
+        [sg.Button("Ok")]
+    ]
+    sg.theme("Black")
+    window = sg.Window(
+        "Multivariable Calculus Project",
+        layout,
+        location=(0, 0),
+        finalize=True,
+        element_justification="center",
+        font="Helvetica 18",
+    )
+    # window.maximize()
     # fig = plt.figure()
     # ax = fig.add_subplot(projection='3d')
-    # ax.scatter(x_coords, y_coords, function(x_coords, y_coords), marker = '.', c = 'k')
-    surf = ax.plot_surface(x_coords, y_coords, Z, cmap=cm.coolwarm,linewidth=0, antialiased=False)
+    # ax.scatter(x_coords, y_coords, function(x_coords, y_coords), marker = '.', c = 'k')\
+    
+    ls = LightSource(270, 45)
+    # To use a custom hillshading mode, override the built-in shading and pass
+    # in the rgb colors of the shaded surface calculated from "shade".
+    rgb = ls.shade(z_coords, cmap=cm.gist_earth, vert_exag=0.1, blend_mode='soft')
+    
+    surf = ax1.plot_surface(x_coords, y_coords, z_coords, rstride=1, cstride=1, facecolors=rgb,
+                        linewidth=0, antialiased=False, shade=False)
+    surf = ax2.plot_surface(x_coords, y_coords, dz_dx_coords, rstride=1, cstride=1, facecolors=rgb,
+                        linewidth=0, antialiased=False, shade=False)
+    surf = ax3.plot_surface(x_coords, y_coords, dz_dy_coords, rstride=1, cstride=1, facecolors=rgb,
+                        linewidth=0, antialiased=False, shade=False)
     # Customize the z axis.
     # ax.set_zlim(-1.01, 1.01)
-    ax.zaxis.set_major_locator(LinearLocator(10))
+    ax1.set_title("multivariable function\n" +user_equation)
+    ax1.zaxis.set_major_locator(LinearLocator(10))
     # A StrMethodFormatter is used automatically
-    ax.zaxis.set_major_formatter('{x:.02f}')
-    plt.show()
+    ax1.zaxis.set_major_formatter('{x:.02f}')
+    ax2.set_title("partial derivative with \nrespect to x")
+    ax2.zaxis.set_major_locator(LinearLocator(10))
+    # A StrMethodFormatter is used automatically
+    ax2.zaxis.set_major_formatter('{x:.02f}')
+    ax3.set_title("partial derivative with \nrespect to y")
+    ax3.zaxis.set_major_locator(LinearLocator(10))
+    # A StrMethodFormatter is used automatically
+    ax3.zaxis.set_major_formatter('{x:.02f}')
+    mng = plt.get_current_fig_manager()
+   
+    # mng.window.state('zoomed') 
+  
+        
+    # plt.show()
+
+    
+    # # Add the plot to the window
+    draw_figure(window["-CANVAS-"].TKCanvas, fig)
+
+    event, values = window.read()
+
+    window.close()
     pass
 
 plotFunction((-10,10), (-10,10), .25)
+
+
