@@ -4,11 +4,23 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3-3776AB" alt="Python 3" /></a>
 </p>
 
-Multivariable Calculus Project for an independent math study at Bedford High School.
-
-`graphing.py` prompts for a formula `z = f(x, y)` in a PySimpleGUI window, plots the surface and its partial derivatives with respect to `x` and `y` as 3D Matplotlib plots over `x, y` in [-10, 10], and reports a numerical double integral over that domain.
-
 **Key Dependencies:** [NumPy](https://numpy.org/), [Matplotlib](https://matplotlib.org/), [PySimpleGUI](https://pypi.org/project/PySimpleGUI/), [MyGrad](https://mygrad.readthedocs.io/)
+
+## Table of Contents
+
+- [Installation](#installation)
+- [Build](#build)
+- [Usage](#usage)
+- [Dependencies](#dependencies)
+- [File Structure](#file-structure)
+- [Key Files](#key-files)
+- [Authors and Contributors](#authors-and-contributors)
+
+My final project for a senior-year high school Calculus III self-study -- I proposed the curriculum and learned the material on my own for a class my school didn't offer.
+
+A graphing program: insert a multivariable formula (e.g. z = kx^a * y^b) and it computes the partial derivatives with respect to x and y, plus the double integral.
+
+Note: this repo currently holds the project scaffold; the program itself is described on my portfolio site.
 
 ## Installation
 
@@ -60,3 +72,7 @@ Multivariable Calculus Coding Project/
 ## Authors and Contributors
 
 - Aidan Carrier, Bedford High School class of 2022
+
+## Notes
+
+- The README from before the coding-standards reformat is kept as [`README_OLD.md`](README_OLD.md).
