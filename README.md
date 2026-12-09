@@ -72,7 +72,3 @@ Multivariable Calculus Coding Project/
 ## Authors and Contributors
 
 - Aidan Carrier, Bedford High School class of 2022
-
-## Notes
-
-- The README from before the coding-standards reformat is kept as [`README_OLD.md`](README_OLD.md).
