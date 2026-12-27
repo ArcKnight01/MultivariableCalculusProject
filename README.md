@@ -81,11 +81,11 @@ cd MultivariableCalculusProject
 pip install numpy matplotlib PySimpleGUI mygrad
 ```
 
-For an optional packaged build, install PyInstaller separately. The historical dependency versions and present-day compatibility have not been established.
+For an optional packaged build, install PyInstaller separately. The original project does not pin package versions, so compatibility may vary between Python environments.
 
 ## Build
 
-A PyInstaller spec is included; a prebuilt Windows executable is not present in the current tracked source tree.
+The repository contains the PyInstaller specification for packaging the application, rather than a prebuilt Windows executable.
 
 ```bash
 pyinstaller graphing.spec
@@ -101,7 +101,7 @@ python graphing.py
 
 Enter a formula in the window (the prompt suggests the form `z=kx**ay**b`), then press Submit.
 
-The GUI displays its graphing results in a separate window. Close the application to exit. The current source has not been executed for this documentation update.
+The GUI displays its graphing results in a separate window. Close the application to exit.
 
 ## Authors and Contributors
 
